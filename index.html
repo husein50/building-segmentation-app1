@@ -1,31 +1,1253 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
 <title>BuildScope — Building Intelligence</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+
 <style>
-:root{--bg:#080e19;--panel:#101a2a;--panel2:#142238;--line:#24344b;--muted:#8ea1bb;--text:#edf4ff;--mint:#45e0b1;--blue:#7aaeff;--danger:#ff7185}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#1b3654 0,transparent 40%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}.wrap{max-width:1180px;margin:auto;padding:28px 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:58px}.brand{display:flex;align-items:center;gap:12px;font:800 20px Manrope}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#43e3b3,#65aaff);display:grid;place-items:center;color:#071421;font-size:21px}.pill{border:1px solid #28435a;color:#a9c2d9;border-radius:99px;padding:8px 13px;font-size:12px;display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}.hero{max-width:760px;margin-bottom:30px}.eyebrow{color:var(--mint);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}.hero h1{font:800 clamp(34px,5vw,56px)/1.08 Manrope;letter-spacing:-2px;margin:14px 0}.hero h1 span{background:linear-gradient(90deg,#fff,#83c8ff 70%,#59e4bb);background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:16px;line-height:1.7;margin:0}.layout{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}.panel{background:linear-gradient(160deg,rgba(20,34,54,.96),rgba(13,23,38,.96));border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 60px #0003}.panel h2{font:700 16px Manrope;margin:0 0 6px}.sub{font-size:12px;color:var(--muted);line-height:1.5}.drop{margin-top:20px;border:1px dashed #45617d;border-radius:16px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;transition:.2s;background:#0b1524}.drop:hover,.drop.drag{border-color:var(--mint);background:#102b30}.uploadicon{font-size:34px;color:var(--mint);margin-bottom:12px}.drop strong{font-size:14px}.drop small{color:var(--muted);margin-top:8px}.filename{font-size:12px;color:var(--mint);margin-top:10px;word-break:break-all}input[type=file]{display:none}.field{margin-top:22px}.fieldrow{display:flex;justify-content:space-between;font-size:12px;color:#c4d3e5;margin-bottom:10px}.fieldrow b{color:var(--mint)}input[type=range]{width:100%;accent-color:var(--mint)}.hint{font-size:11px;color:var(--muted);margin-top:8px}.btn{width:100%;margin-top:22px;border:0;border-radius:12px;padding:14px 16px;font:700 14px Manrope;color:#06151a;background:linear-gradient(100deg,#49e2b4,#82c3ff);cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}.status{min-height:20px;margin-top:12px;font-size:12px;color:var(--muted);text-align:center}.status.error{color:var(--danger)}.right{display:flex;flex-direction:column;gap:18px}.resultshead{display:flex;justify-content:space-between;align-items:center}.resultshead h2{margin:0}.empty{min-height:300px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:30px}.empty .big{font-size:44px;margin-bottom:12px}.empty p{max-width:310px;font-size:13px;line-height:1.6}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.metric{background:#0b1524;border:1px solid #20344b;border-radius:14px;padding:15px}.metric span{display:block;font-size:11px;color:var(--muted);margin-bottom:9px}.metric strong{font:800 23px Manrope}.metric em{font-style:normal;font-size:11px;color:var(--mint);margin-left:3px}.images{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.imgcard{background:#0b1524;border:1px solid #20344b;border-radius:14px;overflow:hidden}.imgcard img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#070c14;display:block}.imgcard div{padding:10px 12px;font-size:11px;color:#bdcce0}.notes{color:var(--muted);font-size:11px;line-height:1.6;margin-top:14px}.footer{text-align:center;color:#60738b;font-size:11px;margin-top:36px}.spinner{display:inline-block;width:13px;height:13px;border:2px solid #ffffff55;border-top-color:var(--mint);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:7px}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:850px){.layout{grid-template-columns:1fr}.top{margin-bottom:40px}.images{grid-template-columns:1fr 1fr}}@media(max-width:480px){.wrap{padding:20px 14px 40px}.metrics{grid-template-columns:1fr 1fr}.images{grid-template-columns:1fr}.hero h1{letter-spacing:-1px}}
-</style></head>
-<body><main class="wrap">
-<header class="top"><div class="brand"><div class="logo">⌁</div>BuildScope</div><div class="pill"><span class="dot" id="healthDot"></span><span id="healthText">Checking service</span></div></header>
-<section class="hero"><div class="eyebrow">AI-powered geospatial insight</div><h1>See buildings.<br><span>Understand the footprint.</span></h1><p>Upload a satellite or aerial image. The U-Net model segments building footprints and estimates their pixel coverage and connected-component count.</p></section>
-<div class="layout"><section class="panel"><h2>Analyze an image</h2><div class="sub">Choose a JPG, PNG, or WEBP image up to 12 MB.</div>
-<div class="drop" id="drop"><input id="file" type="file" accept="image/png,image/jpeg,image/webp"><div class="uploadicon">⇧</div><strong>Drop your image here</strong><small>or click to browse files</small><div class="filename" id="filename"></div></div>
-<div class="field"><div class="fieldrow"><span>Segmentation threshold</span><b id="thresholdValue">0.50</b></div><input id="threshold" type="range" min="0.05" max="0.95" step="0.05" value="0.50"><div class="hint">Higher values require stronger model confidence to label a pixel as a building.</div></div>
-<div class="field"><div class="fieldrow"><span>Remove components smaller than</span><b><span id="areaValue">10</span> px</b></div><input id="minArea" type="range" min="0" max="500" step="5" value="10"><div class="hint">Small isolated predictions are removed from the final mask.</div></div>
-<button class="btn" id="analyze" disabled>Analyze buildings&nbsp; ↗</button><div class="status" id="status">Select an image to begin.</div></section>
-<section class="right"><div class="panel"><div class="resultshead"><div><h2>Analysis results</h2><div class="sub">Your segmentation output and measurements.</div></div><div class="pill" id="resultTag">Awaiting image</div></div>
-<div id="empty" class="empty"><div><div class="big">▧</div><strong>No analysis yet</strong><p>Your original image, predicted building mask, overlay, and measurements will appear here.</p></div></div>
-<div id="output" hidden><div class="metrics"><div class="metric"><span>Building coverage</span><strong id="coverage">—</strong><em>%</em></div><div class="metric"><span>Building components</span><strong id="count">—</strong></div><div class="metric"><span>Inference time</span><strong id="time">—</strong><em>ms</em></div></div><div class="images" style="margin-top:16px"><div class="imgcard"><img id="originalImg" alt="Original"><div>Original image</div></div><div class="imgcard"><img id="maskImg" alt="Building mask"><div>Predicted mask</div></div><div class="imgcard"><img id="overlayImg" alt="Overlay"><div>Building overlay</div></div></div><div class="notes" id="notes"></div><button class="btn" id="download">Download segmentation mask ↓</button></div></div></section></div>
-<div class="footer">BuildScope · U-Net building segmentation · Measurements are image-pixel estimates, not land-survey measurements.</div></main>
+:root{
+--bg:#080e19;
+--panel:#101a2a;
+--line:#24344b;
+--muted:#8ea1bb;
+--text:#edf4ff;
+--mint:#45e0b1;
+--danger:#ff7185;
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:radial-gradient(ellipse at 80% -10%,#1b3654 0,transparent 40%),var(--bg);
+color:var(--text);
+font-family:'DM Sans',sans-serif;
+min-height:100vh;
+}
+
+.wrap{max-width:1180px;margin:auto;padding:28px 22px 60px}
+
+.top{
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin-bottom:58px;
+}
+
+.brand{
+display:flex;
+align-items:center;
+gap:12px;
+font:800 20px Manrope;
+}
+
+.logo{
+width:38px;
+height:38px;
+border-radius:12px;
+background:linear-gradient(135deg,#43e3b3,#65aaff);
+display:grid;
+place-items:center;
+color:#071421;
+font-size:21px;
+}
+
+.pill{
+border:1px solid #28435a;
+color:#a9c2d9;
+border-radius:99px;
+padding:8px 13px;
+font-size:12px;
+display:flex;
+align-items:center;
+gap:8px;
+}
+
+.dot{
+width:7px;
+height:7px;
+border-radius:50%;
+background:var(--mint);
+}
+
+.hero{max-width:760px;margin-bottom:30px}
+
+.eyebrow{
+color:var(--mint);
+font-size:12px;
+font-weight:700;
+letter-spacing:2px;
+text-transform:uppercase;
+}
+
+.hero h1{
+font:800 clamp(34px,5vw,56px)/1.08 Manrope;
+letter-spacing:-2px;
+margin:14px 0;
+}
+
+.hero h1 span{
+background:linear-gradient(90deg,#fff,#83c8ff 70%,#59e4bb);
+background-clip:text;
+color:transparent;
+}
+
+.hero p{
+color:var(--muted);
+font-size:16px;
+line-height:1.7;
+}
+
+.layout{
+display:grid;
+grid-template-columns:360px 1fr;
+gap:20px;
+align-items:start;
+}
+
+.panel{
+background:linear-gradient(160deg,rgba(20,34,54,.96),rgba(13,23,38,.96));
+border:1px solid var(--line);
+border-radius:20px;
+padding:22px;
+box-shadow:0 20px 60px #0003;
+}
+
+.panel h2{
+font:700 16px Manrope;
+margin:0 0 6px;
+}
+
+.sub{
+font-size:12px;
+color:var(--muted);
+line-height:1.5;
+}
+
+.drop{
+margin-top:20px;
+border:1px dashed #45617d;
+border-radius:16px;
+min-height:190px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+text-align:center;
+padding:20px;
+cursor:pointer;
+background:#0b1524;
+}
+
+.drop:hover,.drop.drag{
+border-color:var(--mint);
+background:#102b30;
+}
+
+.uploadicon{
+font-size:34px;
+color:var(--mint);
+margin-bottom:12px;
+}
+
+.drop small{color:var(--muted);margin-top:8px}
+
+.filename{
+font-size:12px;
+color:var(--mint);
+margin-top:10px;
+word-break:break-all;
+}
+
+input[type=file]{display:none}
+
+.field{margin-top:22px}
+
+.fieldrow{
+display:flex;
+justify-content:space-between;
+font-size:12px;
+color:#c4d3e5;
+margin-bottom:10px;
+}
+
+.fieldrow b{color:var(--mint)}
+
+input[type=range]{
+width:100%;
+accent-color:var(--mint);
+}
+
+.hint{
+font-size:11px;
+color:var(--muted);
+margin-top:8px;
+}
+
+.btn{
+width:100%;
+margin-top:22px;
+border:0;
+border-radius:12px;
+padding:14px 16px;
+font:700 14px Manrope;
+color:#06151a;
+background:linear-gradient(100deg,#49e2b4,#82c3ff);
+cursor:pointer;
+}
+
+.btn:disabled{
+opacity:.5;
+cursor:not-allowed;
+}
+
+.status{
+min-height:20px;
+margin-top:12px;
+font-size:12px;
+color:var(--muted);
+text-align:center;
+}
+
+.status.error{color:var(--danger)}
+
+.right{
+display:flex;
+flex-direction:column;
+gap:18px;
+}
+
+.resultshead{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.empty{
+min-height:300px;
+display:grid;
+place-items:center;
+text-align:center;
+color:var(--muted);
+padding:30px;
+}
+
+.empty .big{
+font-size:44px;
+margin-bottom:12px;
+}
+
+.empty p{
+max-width:310px;
+font-size:13px;
+line-height:1.6;
+}
+
+.metrics{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+margin-top:18px;
+}
+
+.metric{
+background:#0b1524;
+border:1px solid #20344b;
+border-radius:14px;
+padding:15px;
+}
+
+.metric span{
+display:block;
+font-size:11px;
+color:var(--muted);
+margin-bottom:9px;
+}
+
+.metric strong{
+font:800 23px Manrope;
+}
+
+.metric em{
+font-style:normal;
+font-size:11px;
+color:var(--mint);
+margin-left:3px;
+}
+
+.images{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+}
+
+.imgcard{
+background:#0b1524;
+border:1px solid #20344b;
+border-radius:14px;
+overflow:hidden;
+}
+
+.imgcard img{
+width:100%;
+aspect-ratio:4/3;
+object-fit:contain;
+background:#070c14;
+display:block;
+}
+
+.imgcard div{
+padding:10px 12px;
+font-size:11px;
+color:#bdcce0;
+}
+
+.notes{
+color:var(--muted);
+font-size:11px;
+line-height:1.6;
+margin-top:14px;
+}
+
+.footer{
+text-align:center;
+color:#60738b;
+font-size:11px;
+margin-top:36px;
+}
+
+.spinner{
+display:inline-block;
+width:13px;
+height:13px;
+border:2px solid #ffffff55;
+border-top-color:var(--mint);
+border-radius:50%;
+animation:spin .7s linear infinite;
+vertical-align:-2px;
+margin-right:7px;
+}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:850px){
+.layout{grid-template-columns:1fr}
+.top{margin-bottom:40px}
+.images{grid-template-columns:1fr 1fr}
+}
+
+@media(max-width:480px){
+.wrap{padding:20px 14px 40px}
+.metrics{grid-template-columns:1fr 1fr}
+.images{grid-template-columns:1fr}
+.hero h1{letter-spacing:-1px}
+}
+</style>
+</head>
+
+<body>
+<main class="wrap">
+
+<header class="top">
+<div class="brand">
+<div class="logo">⌁</div>
+BuildScope
+</div>
+
+<div class="pill">
+<span class="dot" id="healthDot"></span>
+<span id="healthText">Loading model</span>
+</div>
+</header>
+
+<section class="hero">
+<div class="eyebrow">AI-powered geospatial insight</div>
+
+<h1>
+See buildings.<br>
+<span>Understand the footprint.</span>
+</h1>
+
+<p>
+Upload a satellite or aerial image.
+The U-Net model segments building footprints
+and estimates their pixel coverage.
+</p>
+</section>
+
+<div class="layout">
+
+<section class="panel">
+
+<h2>Analyze an image</h2>
+
+<div class="sub">
+Choose a JPG, PNG, or WEBP image up to 12 MB.
+</div>
+
+<div class="drop" id="drop">
+
+<input id="file" type="file"
+accept="image/png,image/jpeg,image/webp">
+
+<div class="uploadicon">⇧</div>
+
+<strong>Drop your image here</strong>
+
+<small>or click to browse files</small>
+
+<div class="filename" id="filename"></div>
+
+</div>
+
+<div class="field">
+
+<div class="fieldrow">
+<span>Segmentation threshold</span>
+<b id="thresholdValue">0.50</b>
+</div>
+
+<input id="threshold" type="range"
+min="0.05" max="0.95" step="0.05" value="0.50">
+
+<div class="hint">
+Higher values require stronger model confidence.
+</div>
+
+</div>
+
+<div class="field">
+
+<div class="fieldrow">
+<span>Remove small components</span>
+<b><span id="areaValue">10</span> px</b>
+</div>
+
+<input id="minArea" type="range"
+min="0" max="500" step="5" value="10">
+
+<div class="hint">
+Small isolated predictions are removed.
+</div>
+
+</div>
+
+<button class="btn" id="analyze" disabled>
+Analyze buildings ↗
+</button>
+
+<div class="status" id="status">
+Loading the U-Net model...
+</div>
+
+</section>
+
+<section class="right">
+
+<div class="panel">
+
+<div class="resultshead">
+
+<div>
+<h2>Analysis results</h2>
+<div class="sub">Segmentation output and measurements.</div>
+</div>
+
+<div class="pill" id="resultTag">
+Awaiting image
+</div>
+
+</div>
+
+<div id="empty" class="empty">
+
+<div>
+<div class="big">▧</div>
+<strong>No analysis yet</strong>
+
+<p>
+Your original image, predicted building mask,
+overlay, and measurements will appear here.
+</p>
+</div>
+
+</div>
+
+<div id="output" hidden>
+
+<div class="metrics">
+
+<div class="metric">
+<span>Building coverage</span>
+<strong id="coverage">—</strong>
+<em>%</em>
+</div>
+
+<div class="metric">
+<span>Building components</span>
+<strong id="count">—</strong>
+</div>
+
+<div class="metric">
+<span>Inference time</span>
+<strong id="time">—</strong>
+<em>ms</em>
+</div>
+
+</div>
+
+<div class="images" style="margin-top:16px">
+
+<div class="imgcard">
+<img id="originalImg" alt="Original">
+<div>Original image</div>
+</div>
+
+<div class="imgcard">
+<img id="maskImg" alt="Building mask">
+<div>Predicted mask</div>
+</div>
+
+<div class="imgcard">
+<img id="overlayImg" alt="Overlay">
+<div>Building overlay</div>
+</div>
+
+</div>
+
+<div class="notes" id="notes"></div>
+
+<button class="btn" id="download">
+Download segmentation mask ↓
+</button>
+
+</div>
+</div>
+</section>
+</div>
+
+<div class="footer">
+BuildScope · U-Net building segmentation ·
+Measurements are image-pixel estimates.
+</div>
+
+</main>
+
 <script>
-const $=id=>document.getElementById(id);let selectedFile=null,lastMask=null;
-async function checkHealth(){try{const r=await fetch('/ready');if(r.ok){$('healthText').textContent='Model ready';$('healthDot').style.background='var(--mint)'}else{$('healthText').textContent='Service online · model starting';$('healthDot').style.background='#f4b860'}}catch{$('healthText').textContent='Connecting';$('healthDot').style.background='#f4b860'}}checkHealth();
-$('threshold').addEventListener('input',e=>$('thresholdValue').textContent=Number(e.target.value).toFixed(2));$('minArea').addEventListener('input',e=>$('areaValue').textContent=e.target.value);
-function choose(f){if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)){setStatus('Please choose a JPG, PNG, or WEBP image.',true);return}if(f.size>12*1024*1024){setStatus('Image is larger than 12 MB.',true);return}selectedFile=f;$('filename').textContent=f.name;$('analyze').disabled=false;setStatus('Ready to analyze.');}
-$('drop').addEventListener('click',()=> $('file').click());$('file').addEventListener('change',e=>choose(e.target.files[0]));$('drop').addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('drag')});$('drop').addEventListener('dragleave',()=>$('drop').classList.remove('drag'));$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('drag');choose(e.dataTransfer.files[0])});
-function setStatus(t,err=false){$('status').textContent=t;$('status').classList.toggle('error',err)}
-$('analyze').addEventListener('click',async()=>{if(!selectedFile)return;const btn=$('analyze');btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Analyzing image';setStatus('Running U-Net inference…');try{const form=new FormData();form.append('file',selectedFile);const url=`/predict?threshold=${$('threshold').value}&min_area=${$('minArea').value}`;const res=await fetch(url,{method:'POST',body:form});const data=await res.json();if(!res.ok)throw new Error(data.detail?.reason||data.detail||'Prediction failed');const m=data.metrics;lastMask='data:image/png;base64,'+data.mask_png_base64;$('coverage').textContent=Number(m.building_area_percentage).toFixed(2);$('count').textContent=m.building_count;$('time').textContent=m.inference_time_ms;$('originalImg').src=URL.createObjectURL(selectedFile);$('maskImg').src=lastMask;$('overlayImg').src='data:image/png;base64,'+data.overlay_png_base64;$('notes').textContent=m.area_note+' '+m.count_note;$('empty').hidden=true;$('output').hidden=false;$('resultTag').textContent='Analysis complete';setStatus('Analysis completed successfully.');}catch(e){setStatus(String(e.message||e),true)}finally{btn.disabled=false;btn.textContent='Analyze buildings  ↗'}});
-$('download').addEventListener('click',()=>{if(!lastMask)return;const a=document.createElement('a');a.href=lastMask;a.download='building-segmentation-mask.png';a.click()});
-</script></body></html>
+
+/* =========================================
+   1. MODEL CONFIGURATION
+========================================= */
+
+const MODEL_URL =
+"https://huggingface.co/husseinNaem1/building-segmentation-unet/resolve/main/building_unet.onnx";
+
+const INPUT_WIDTH = 256;
+const INPUT_HEIGHT = 256;
+
+/*
+Assumptions:
+Input: RGB, 256x256, normalized to [0,1]
+Layout: NCHW
+Output: probability values after sigmoid
+
+These must be verified against the training notebook.
+*/
+
+const $ = id => document.getElementById(id);
+
+let session = null;
+let selectedFile = null;
+let lastMaskUrl = null;
+let modelReady = false;
+
+
+/* =========================================
+   2. STATUS
+========================================= */
+
+function setStatus(message,error=false){
+$("status").textContent = message;
+$("status").classList.toggle("error",error);
+}
+
+function setHealth(message,color){
+$("healthText").textContent = message;
+$("healthDot").style.background = color;
+}
+
+
+/* =========================================
+   3. LOAD MODEL FROM HUGGING FACE
+========================================= */
+
+async function loadModel(){
+
+try{
+
+if(!window.ort){
+throw new Error("ONNX Runtime failed to load.");
+}
+
+ort.env.wasm.wasmPaths =
+"https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/";
+
+setHealth("Downloading model","#f4b860");
+
+setStatus("Downloading model from Hugging Face...");
+
+session = await ort.InferenceSession.create(
+MODEL_URL,
+{
+executionProviders:["wasm"],
+graphOptimizationLevel:"all"
+}
+);
+
+console.log("Input names:",session.inputNames);
+console.log("Output names:",session.outputNames);
+
+modelReady = true;
+
+setHealth("Model ready","var(--mint)");
+
+setStatus("Model loaded. Select an image.");
+
+$("analyze").disabled = !selectedFile;
+
+}catch(error){
+
+console.error(error);
+
+modelReady = false;
+
+setHealth("Model failed","var(--danger)");
+
+setStatus(
+"Model loading failed: "+error.message,
+true
+);
+
+}
+
+}
+
+
+/* =========================================
+   4. IMAGE SELECTION
+========================================= */
+
+function choose(file){
+
+if(!file)return;
+
+if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+setStatus("Choose JPG, PNG, or WEBP.",true);
+return;
+}
+
+if(file.size > 12*1024*1024){
+setStatus("Image exceeds 12 MB.",true);
+return;
+}
+
+selectedFile = file;
+
+$("filename").textContent = file.name;
+
+$("analyze").disabled = !modelReady;
+
+setStatus(
+modelReady
+? "Ready to analyze."
+: "Waiting for model..."
+);
+
+}
+
+$("drop").addEventListener("click",()=>$("file").click());
+
+$("file").addEventListener("change",e=>{
+choose(e.target.files[0]);
+});
+
+$("drop").addEventListener("dragover",e=>{
+e.preventDefault();
+$("drop").classList.add("drag");
+});
+
+$("drop").addEventListener("dragleave",()=>{
+$("drop").classList.remove("drag");
+});
+
+$("drop").addEventListener("drop",e=>{
+e.preventDefault();
+$("drop").classList.remove("drag");
+choose(e.dataTransfer.files[0]);
+});
+
+$("threshold").addEventListener("input",e=>{
+$("thresholdValue").textContent =
+Number(e.target.value).toFixed(2);
+});
+
+$("minArea").addEventListener("input",e=>{
+$("areaValue").textContent = e.target.value;
+});
+
+
+/* =========================================
+   5. PREPROCESS IMAGE
+========================================= */
+
+async function imageToTensor(file){
+
+const bitmap = await createImageBitmap(file);
+
+const canvas = document.createElement("canvas");
+
+canvas.width = INPUT_WIDTH;
+canvas.height = INPUT_HEIGHT;
+
+const ctx = canvas.getContext("2d",{
+willReadFrequently:true
+});
+
+ctx.drawImage(
+bitmap,
+0,
+0,
+INPUT_WIDTH,
+INPUT_HEIGHT
+);
+
+bitmap.close();
+
+const imageData =
+ctx.getImageData(
+0,0,INPUT_WIDTH,INPUT_HEIGHT
+).data;
+
+const planeSize =
+INPUT_WIDTH * INPUT_HEIGHT;
+
+const tensorData =
+new Float32Array(3*planeSize);
+
+for(let i=0;i<planeSize;i++){
+
+const j = i*4;
+
+const r = imageData[j]/255;
+const g = imageData[j+1]/255;
+const b = imageData[j+2]/255;
+
+/* NCHW format */
+
+tensorData[i] = r;
+
+tensorData[planeSize+i] = g;
+
+tensorData[2*planeSize+i] = b;
+
+}
+
+return new ort.Tensor(
+"float32",
+tensorData,
+[1,3,INPUT_HEIGHT,INPUT_WIDTH]
+);
+
+}
+
+
+/* =========================================
+   6. READ MODEL OUTPUT
+========================================= */
+
+function readOutput(output){
+
+const values = output.data;
+const dims = output.dims;
+
+let height,width;
+
+if(dims.length===4 && dims[1]===1){
+
+height = dims[2];
+width = dims[3];
+
+}else if(dims.length===4 && dims[3]===1){
+
+height = dims[1];
+width = dims[2];
+
+}else if(dims.length===3 && dims[0]===1){
+
+height = dims[1];
+width = dims[2];
+
+}else if(dims.length===2){
+
+height = dims[0];
+width = dims[1];
+
+}else{
+
+throw new Error(
+"Unsupported output shape: "+JSON.stringify(dims)
+);
+
+}
+
+const probabilities = new Float32Array(
+height*width
+);
+
+for(let i=0;i<probabilities.length;i++){
+
+const value = Number(values[i]);
+
+if(!Number.isFinite(value)){
+probabilities[i] = 0;
+}else{
+/*
+Assumes model output already passed through sigmoid.
+If model returns logits, apply sigmoid here.
+*/
+probabilities[i] =
+Math.max(0,Math.min(1,value));
+}
+
+}
+
+return {
+probabilities,
+width,
+height
+};
+
+}
+
+
+/* =========================================
+   7. RESIZE MASK
+========================================= */
+
+function resizeMask(
+source,
+sourceWidth,
+sourceHeight,
+targetWidth,
+targetHeight
+){
+
+const result = new Uint8Array(
+targetWidth*targetHeight
+);
+
+for(let y=0;y<targetHeight;y++){
+
+const sy = Math.min(
+sourceHeight-1,
+Math.floor(y*sourceHeight/targetHeight)
+);
+
+for(let x=0;x<targetWidth;x++){
+
+const sx = Math.min(
+sourceWidth-1,
+Math.floor(x*sourceWidth/targetWidth)
+);
+
+result[y*targetWidth+x] =
+source[sy*sourceWidth+sx];
+
+}
+
+}
+
+return result;
+
+}
+
+
+/* =========================================
+   8. CONNECTED COMPONENTS
+========================================= */
+
+function filterComponents(
+mask,
+width,
+height,
+minArea
+){
+
+const visited = new Uint8Array(mask.length);
+
+const queue = new Int32Array(mask.length);
+
+const output = new Uint8Array(mask.length);
+
+let count = 0;
+
+for(let start=0;start<mask.length;start++){
+
+if(!mask[start] || visited[start])continue;
+
+let head=0;
+let tail=0;
+
+queue[tail++] = start;
+visited[start] = 1;
+
+while(head<tail){
+
+const index = queue[head++];
+
+const x = index%width;
+const y = Math.floor(index/width);
+
+const neighbors = [];
+
+if(x>0)neighbors.push(index-1);
+if(x<width-1)neighbors.push(index+1);
+if(y>0)neighbors.push(index-width);
+if(y<height-1)neighbors.push(index+width);
+
+for(const n of neighbors){
+
+if(mask[n] && !visited[n]){
+
+visited[n]=1;
+queue[tail++]=n;
+
+}
+
+}
+
+}
+
+if(tail>=minArea){
+
+count++;
+
+for(let i=0;i<tail;i++){
+output[queue[i]]=1;
+}
+
+}
+
+}
+
+return {
+mask:output,
+count
+};
+
+}
+
+
+/* =========================================
+   9. CREATE MASK IMAGE
+========================================= */
+
+function createMaskImage(mask,width,height){
+
+const canvas = document.createElement("canvas");
+
+canvas.width = width;
+canvas.height = height;
+
+const ctx = canvas.getContext("2d");
+
+const imageData = ctx.createImageData(
+width,
+height
+);
+
+for(let i=0;i<mask.length;i++){
+
+const p=i*4;
+
+const value=mask[i]?255:0;
+
+imageData.data[p]=value;
+imageData.data[p+1]=value;
+imageData.data[p+2]=value;
+imageData.data[p+3]=255;
+
+}
+
+ctx.putImageData(imageData,0,0);
+
+return canvas.toDataURL("image/png");
+
+}
+
+
+/* =========================================
+   10. CREATE OVERLAY
+========================================= */
+
+async function createOverlay(file,mask,width,height){
+
+const bitmap = await createImageBitmap(file);
+
+const canvas = document.createElement("canvas");
+
+canvas.width=width;
+canvas.height=height;
+
+const ctx=canvas.getContext("2d");
+
+ctx.drawImage(bitmap,0,0,width,height);
+
+bitmap.close();
+
+const imageData=ctx.createImageData(width,height);
+
+for(let i=0;i<mask.length;i++){
+
+if(mask[i]){
+
+const p=i*4;
+
+imageData.data[p]=69;
+imageData.data[p+1]=224;
+imageData.data[p+2]=177;
+imageData.data[p+3]=110;
+
+}
+
+}
+
+const overlayCanvas=document.createElement("canvas");
+
+overlayCanvas.width=width;
+overlayCanvas.height=height;
+
+overlayCanvas.getContext("2d")
+.putImageData(imageData,0,0);
+
+ctx.drawImage(overlayCanvas,0,0);
+
+return canvas.toDataURL("image/png");
+
+}
+
+
+/* =========================================
+   11. RUN MODEL IN BROWSER
+========================================= */
+
+$("analyze").addEventListener("click",async()=>{
+
+if(!selectedFile || !session)return;
+
+const button=$("analyze");
+
+button.disabled=true;
+
+button.innerHTML=
+'<span class="spinner"></span>Analyzing image';
+
+setStatus("Running U-Net inference...");
+
+const startTime=performance.now();
+
+try{
+
+/* Convert image to tensor */
+
+const inputTensor =
+await imageToTensor(selectedFile);
+
+const inputName=session.inputNames[0];
+
+const feeds={
+[inputName]:inputTensor
+};
+
+/* Run ONNX model */
+
+const results=await session.run(feeds);
+
+const outputName=session.outputNames[0];
+
+const output=results[outputName];
+
+if(!output){
+throw new Error("Model output not found.");
+}
+
+console.log("Output dimensions:",output.dims);
+
+/* Convert model output */
+
+const prediction=readOutput(output);
+
+const threshold=Number($("threshold").value);
+
+const binaryMask=new Uint8Array(
+prediction.probabilities.length
+);
+
+for(let i=0;i<binaryMask.length;i++){
+
+binaryMask[i] =
+prediction.probabilities[i]>=threshold
+?1:0;
+
+}
+
+/* Original image dimensions */
+
+const bitmap=await createImageBitmap(selectedFile);
+
+const width=bitmap.width;
+const height=bitmap.height;
+
+bitmap.close();
+
+/* Resize mask */
+
+let fullMask=resizeMask(
+binaryMask,
+prediction.width,
+prediction.height,
+width,
+height
+);
+
+/* Remove small components */
+
+const filtered=filterComponents(
+fullMask,
+width,
+height,
+Number($("minArea").value)
+);
+
+fullMask=filtered.mask;
+
+/* Calculate coverage */
+
+let buildingPixels=0;
+
+for(let i=0;i<fullMask.length;i++){
+
+if(fullMask[i])buildingPixels++;
+
+}
+
+const coverage=
+(buildingPixels/fullMask.length)*100;
+
+const elapsed=Math.round(
+performance.now()-startTime
+);
+
+/* Generate images */
+
+const maskUrl=createMaskImage(
+fullMask,width,height
+);
+
+const overlayUrl=await createOverlay(
+selectedFile,
+fullMask,
+width,
+height
+);
+
+if(lastMaskUrl){
+URL.revokeObjectURL(lastMaskUrl);
+}
+
+lastMaskUrl=maskUrl;
+
+/* Display results */
+
+$("coverage").textContent=coverage.toFixed(2);
+
+$("count").textContent=
+filtered.count.toLocaleString();
+
+$("time").textContent=elapsed.toLocaleString();
+
+$("originalImg").src=
+URL.createObjectURL(selectedFile);
+
+$("maskImg").src=maskUrl;
+
+$("overlayImg").src=overlayUrl;
+
+$("notes").textContent=
+"Coverage is the percentage of pixels classified as buildings. Component count is an estimate based on connected regions, not a guaranteed number of separate buildings.";
+
+$("empty").hidden=true;
+
+$("output").hidden=false;
+
+$("resultTag").textContent="Analysis complete";
+
+setStatus("Analysis completed successfully.");
+
+}catch(error){
+
+console.error("Prediction error:",error);
+
+setStatus(
+"Analysis failed: "+error.message,
+true
+);
+
+}finally{
+
+button.disabled=false;
+
+button.textContent="Analyze buildings ↗";
+
+}
+
+});
+
+
+/* =========================================
+   12. DOWNLOAD MASK
+========================================= */
+
+$("download").addEventListener("click",()=>{
+
+if(!lastMaskUrl)return;
+
+const link=document.createElement("a");
+
+link.href=lastMaskUrl;
+
+link.download="building-segmentation-mask.png";
+
+link.click();
+
+});
+
+
+/* =========================================
+   13. START MODEL LOADING
+========================================= */
+
+loadModel();
+
+</script>
+</body>
+</html>
