@@ -1,155 +1,31 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BuildScope — Building Segmentation</title>
-<meta name="description" content="AI-powered building segmentation in your browser.">
-<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220">
+<title>BuildScope — Building Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0a1020;--panel:#111b30;--line:#24334d;--muted:#91a2bd;--text:#edf3ff;--accent:#69e0c0;--blue:#82aaff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#172a43 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,Segoe UI,Arial}
-.wrap{max-width:1180px;margin:auto;padding:34px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}.brand{font-weight:800;letter-spacing:.4px;font-size:20px}.brand span{color:var(--accent)}.pill{border:1px solid #31516a;color:#a8f4df;border-radius:99px;padding:6px 12px;font-size:12px}
-.hero{margin-bottom:26px}.eyebrow{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:10px 0}.hero p{color:var(--muted);max-width:700px;margin:0}
-.layout{display:grid;grid-template-columns:350px 1fr;gap:18px}.panel{background:linear-gradient(180deg,#142139,#101a2d);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 40px #0003}.panel h2{font-size:16px;margin:0 0 16px}.drop{border:1.5px dashed #49617e;border-radius:14px;padding:24px 14px;text-align:center;background:#0c1628;cursor:pointer;transition:.2s}.drop:hover{border-color:var(--accent);background:#102239}.drop strong{display:block;margin:8px 0 3px}.drop small{color:var(--muted)}input[type=file]{display:none}
-.btn{border:0;border-radius:11px;padding:11px 15px;font-weight:700;cursor:pointer;background:var(--accent);color:#071b1a}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#243650;color:var(--text);border:1px solid #405575}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.field{margin-top:20px}.field label{display:flex;justify-content:space-between;color:#c8d4e8;font-size:13px;margin-bottom:8px}.field input{width:100%;accent-color:var(--accent)}.hint{font-size:12px;color:var(--muted);margin-top:7px}.status{margin-top:16px;padding:11px 12px;border-radius:10px;background:#0b1628;border:1px solid var(--line);color:var(--muted);font-size:13px}.status.good{color:#a8f4df;border-color:#286653}.status.bad{color:#ffb4b4;border-color:#713b49}
-.results{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.view{min-width:0}.view h3{font-size:12px;color:var(--muted);font-weight:600;margin:0 0 8px}.canvasbox{background:#08111f;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:170px;display:flex;align-items:center;justify-content:center;aspect-ratio:1.2}.canvasbox canvas{width:100%;height:100%;object-fit:contain;display:block}.placeholder{color:#62738e;text-align:center;font-size:13px;padding:20px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.metric{background:#0b1628;border:1px solid var(--line);border-radius:12px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{font-size:20px}.foot{color:#71839e;font-size:12px;margin-top:22px}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.results{grid-template-columns:1fr}.canvasbox{aspect-ratio:1.5}.top{gap:12px;align-items:flex-start}}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header class="top"><div class="brand">BUILD<span>SCOPE</span></div><div class="pill">ON-DEVICE AI · NO SERVER</div></header>
-<section class="hero"><div class="eyebrow">U-Net · Satellite imagery</div><h1>See buildings.<br><span style="color:var(--accent)">Pixel by pixel.</span></h1><p>Upload an aerial or satellite image and generate a building mask directly in your browser. Your image is not uploaded to a backend.</p></section>
-<div class="layout">
-<aside class="panel">
-<h2>Input & controls</h2>
-<label class="drop" for="file"><div style="font-size:28px">⌁</div><strong>Choose an image</strong><small>PNG, JPG or WEBP</small></label>
-<input id="file" type="file" accept="image/png,image/jpeg,image/webp">
-<div class="actions"><button id="run" class="btn" disabled>Run segmentation</button><button id="clear" class="btn secondary">Reset</button></div>
-<div class="field"><label for="threshold">Confidence threshold <b id="thresholdVal">0.50</b></label><input id="threshold" type="range" min=".10" max=".90" step=".01" value=".50"><div class="hint">Higher values keep only more confident building pixels.</div></div>
-<div class="field"><label for="minArea">Minimum component size <b id="areaVal">10 px</b></label><input id="minArea" type="range" min="0" max="300" step="1" value="10"><div class="hint">Removes tiny isolated detections. Set to 0 to disable.</div></div>
-<div id="status" class="status">Loading segmentation model…</div>
-<div class="hint">Model: <a href="https://huggingface.co/husseinNaem1/building-segmentation-unet" target="_blank" rel="noopener" style="color:var(--blue)">Hugging Face repository</a></div>
-</aside>
-<main class="panel">
-<h2>Segmentation results</h2>
-<div class="results">
-<div class="view"><h3>ORIGINAL IMAGE</h3><div class="canvasbox"><canvas id="original"></canvas><div class="placeholder" id="p1">Your image will appear here</div></div></div>
-<div class="view"><h3>BUILDING MASK</h3><div class="canvasbox"><canvas id="mask"></canvas><div class="placeholder" id="p2">Mask preview</div></div></div>
-<div class="view"><h3>OVERLAY</h3><div class="canvasbox"><canvas id="overlay"></canvas><div class="placeholder" id="p3">Overlay preview</div></div></div>
-</div>
-<div class="metrics">
-<div class="metric"><small>BUILDING COVERAGE</small><strong id="coverage">—</strong></div>
-<div class="metric"><small>DETECTED REGIONS</small><strong id="count">—</strong></div>
-<div class="metric"><small>PROCESSING TIME</small><strong id="elapsed">—</strong></div>
-</div>
-<div class="actions"><button id="downloadMask" class="btn secondary" disabled>Download mask</button><button id="downloadOverlay" class="btn secondary" disabled>Download overlay</button></div>
-</main>
-</div>
-<div class="foot">BuildScope · U-Net inference powered by ONNX Runtime Web. Results are model predictions, not surveyed building measurements.</div>
-</div>
+:root{--bg:#080e19;--panel:#101a2a;--panel2:#142238;--line:#24344b;--muted:#8ea1bb;--text:#edf4ff;--mint:#45e0b1;--blue:#7aaeff;--danger:#ff7185}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#1b3654 0,transparent 40%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}.wrap{max-width:1180px;margin:auto;padding:28px 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:58px}.brand{display:flex;align-items:center;gap:12px;font:800 20px Manrope}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#43e3b3,#65aaff);display:grid;place-items:center;color:#071421;font-size:21px}.pill{border:1px solid #28435a;color:#a9c2d9;border-radius:99px;padding:8px 13px;font-size:12px;display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}.hero{max-width:760px;margin-bottom:30px}.eyebrow{color:var(--mint);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}.hero h1{font:800 clamp(34px,5vw,56px)/1.08 Manrope;letter-spacing:-2px;margin:14px 0}.hero h1 span{background:linear-gradient(90deg,#fff,#83c8ff 70%,#59e4bb);background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:16px;line-height:1.7;margin:0}.layout{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}.panel{background:linear-gradient(160deg,rgba(20,34,54,.96),rgba(13,23,38,.96));border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 60px #0003}.panel h2{font:700 16px Manrope;margin:0 0 6px}.sub{font-size:12px;color:var(--muted);line-height:1.5}.drop{margin-top:20px;border:1px dashed #45617d;border-radius:16px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;transition:.2s;background:#0b1524}.drop:hover,.drop.drag{border-color:var(--mint);background:#102b30}.uploadicon{font-size:34px;color:var(--mint);margin-bottom:12px}.drop strong{font-size:14px}.drop small{color:var(--muted);margin-top:8px}.filename{font-size:12px;color:var(--mint);margin-top:10px;word-break:break-all}input[type=file]{display:none}.field{margin-top:22px}.fieldrow{display:flex;justify-content:space-between;font-size:12px;color:#c4d3e5;margin-bottom:10px}.fieldrow b{color:var(--mint)}input[type=range]{width:100%;accent-color:var(--mint)}.hint{font-size:11px;color:var(--muted);margin-top:8px}.btn{width:100%;margin-top:22px;border:0;border-radius:12px;padding:14px 16px;font:700 14px Manrope;color:#06151a;background:linear-gradient(100deg,#49e2b4,#82c3ff);cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}.status{min-height:20px;margin-top:12px;font-size:12px;color:var(--muted);text-align:center}.status.error{color:var(--danger)}.right{display:flex;flex-direction:column;gap:18px}.resultshead{display:flex;justify-content:space-between;align-items:center}.resultshead h2{margin:0}.empty{min-height:300px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:30px}.empty .big{font-size:44px;margin-bottom:12px}.empty p{max-width:310px;font-size:13px;line-height:1.6}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.metric{background:#0b1524;border:1px solid #20344b;border-radius:14px;padding:15px}.metric span{display:block;font-size:11px;color:var(--muted);margin-bottom:9px}.metric strong{font:800 23px Manrope}.metric em{font-style:normal;font-size:11px;color:var(--mint);margin-left:3px}.images{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.imgcard{background:#0b1524;border:1px solid #20344b;border-radius:14px;overflow:hidden}.imgcard img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#070c14;display:block}.imgcard div{padding:10px 12px;font-size:11px;color:#bdcce0}.notes{color:var(--muted);font-size:11px;line-height:1.6;margin-top:14px}.footer{text-align:center;color:#60738b;font-size:11px;margin-top:36px}.spinner{display:inline-block;width:13px;height:13px;border:2px solid #ffffff55;border-top-color:var(--mint);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:7px}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:850px){.layout{grid-template-columns:1fr}.top{margin-bottom:40px}.images{grid-template-columns:1fr 1fr}}@media(max-width:480px){.wrap{padding:20px 14px 40px}.metrics{grid-template-columns:1fr 1fr}.images{grid-template-columns:1fr}.hero h1{letter-spacing:-1px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="logo">⌁</div>BuildScope</div><div class="pill"><span class="dot" id="healthDot"></span><span id="healthText">Checking service</span></div></header>
+<section class="hero"><div class="eyebrow">AI-powered geospatial insight</div><h1>See buildings.<br><span>Understand the footprint.</span></h1><p>Upload a satellite or aerial image. The U-Net model segments building footprints and estimates their pixel coverage and connected-component count.</p></section>
+<div class="layout"><section class="panel"><h2>Analyze an image</h2><div class="sub">Choose a JPG, PNG, or WEBP image up to 12 MB.</div>
+<div class="drop" id="drop"><input id="file" type="file" accept="image/png,image/jpeg,image/webp"><div class="uploadicon">⇧</div><strong>Drop your image here</strong><small>or click to browse files</small><div class="filename" id="filename"></div></div>
+<div class="field"><div class="fieldrow"><span>Segmentation threshold</span><b id="thresholdValue">0.50</b></div><input id="threshold" type="range" min="0.05" max="0.95" step="0.05" value="0.50"><div class="hint">Higher values require stronger model confidence to label a pixel as a building.</div></div>
+<div class="field"><div class="fieldrow"><span>Remove components smaller than</span><b><span id="areaValue">10</span> px</b></div><input id="minArea" type="range" min="0" max="500" step="5" value="10"><div class="hint">Small isolated predictions are removed from the final mask.</div></div>
+<button class="btn" id="analyze" disabled>Analyze buildings&nbsp; ↗</button><div class="status" id="status">Select an image to begin.</div></section>
+<section class="right"><div class="panel"><div class="resultshead"><div><h2>Analysis results</h2><div class="sub">Your segmentation output and measurements.</div></div><div class="pill" id="resultTag">Awaiting image</div></div>
+<div id="empty" class="empty"><div><div class="big">▧</div><strong>No analysis yet</strong><p>Your original image, predicted building mask, overlay, and measurements will appear here.</p></div></div>
+<div id="output" hidden><div class="metrics"><div class="metric"><span>Building coverage</span><strong id="coverage">—</strong><em>%</em></div><div class="metric"><span>Building components</span><strong id="count">—</strong></div><div class="metric"><span>Inference time</span><strong id="time">—</strong><em>ms</em></div></div><div class="images" style="margin-top:16px"><div class="imgcard"><img id="originalImg" alt="Original"><div>Original image</div></div><div class="imgcard"><img id="maskImg" alt="Building mask"><div>Predicted mask</div></div><div class="imgcard"><img id="overlayImg" alt="Overlay"><div>Building overlay</div></div></div><div class="notes" id="notes"></div><button class="btn" id="download">Download segmentation mask ↓</button></div></div></section></div>
+<div class="footer">BuildScope · U-Net building segmentation · Measurements are image-pixel estimates, not land-survey measurements.</div></main>
 <script>
-(() => {
-  const MODEL_URL = "https://huggingface.co/husseinNaem1/building-segmentation-unet/resolve/main/building_unet.onnx";
-  const SIZE = 256;
-  const $ = id => document.getElementById(id);
-  const fileInput=$("file"), runBtn=$("run"), status=$("status");
-  let session=null, sourceImage=null, latestMask=null, latestOverlay=null, originalName="image";
-  function setStatus(msg,kind=""){status.textContent=msg;status.className="status "+kind;}
-  $("threshold").addEventListener("input",e=>$("thresholdVal").textContent=Number(e.target.value).toFixed(2));
-  $("minArea").addEventListener("input",e=>$("areaVal").textContent=e.target.value+" px");
-  async function loadModel(){
-    try{
-      if(!window.ort) throw new Error("ONNX Runtime Web did not load. Check your internet connection.");
-      ort.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/";
-      ort.env.wasm.numThreads=1;
-      session=await ort.InferenceSession.create(MODEL_URL,{executionProviders:["wasm"]});
-      setStatus("Model loaded successfully. Choose an image to begin.","good");
-      runBtn.disabled=!sourceImage;
-    }catch(e){console.error(e);setStatus("Model loading failed: "+e.message,"bad");}
-  }
-  function drawImageToCanvas(img,canvas,w=(img.naturalWidth||img.width),h=(img.naturalHeight||img.height)){
-    canvas.width=w;canvas.height=h;canvas.getContext("2d").drawImage(img,0,0,w,h);
-  }
-  fileInput.addEventListener("change",()=>{
-    const f=fileInput.files?.[0]; if(!f)return;
-    if(!f.type.startsWith("image/")){setStatus("Please select an image file.","bad");return;}
-    originalName=f.name.replace(/\.[^.]+$/,"")||"image";
-    const url=URL.createObjectURL(f),img=new Image();
-    img.onload=()=>{sourceImage=img;drawImageToCanvas(img,$("original"));$("p1").style.display="none";$("p2").style.display="";$("p3").style.display="";$("mask").getContext("2d").clearRect(0,0,$("mask").width,$("mask").height);$("overlay").getContext("2d").clearRect(0,0,$("overlay").width,$("overlay").height);$("coverage").textContent=$("count").textContent=$("elapsed").textContent="—";$("downloadMask").disabled=$("downloadOverlay").disabled=true;runBtn.disabled=!session;setStatus("Image ready. Run segmentation when the model is ready.");URL.revokeObjectURL(url);};
-    img.onerror=()=>setStatus("Could not read this image.","bad");img.src=url;
-  });
-  function sigmoid(x){return 1/(1+Math.exp(-x));}
-  function filterComponents(binary,w,h,minArea){
-    if(minArea<=1)return {data:binary,count:0};
-    const seen=new Uint8Array(binary.length), out=new Uint8Array(binary.length), stack=new Int32Array(binary.length);
-    let count=0;
-    for(let i=0;i<binary.length;i++){
-      if(!binary[i]||seen[i])continue;
-      let top=0;stack[top++]=i;seen[i]=1;const comp=[];
-      while(top){const p=stack[--top];comp.push(p);const x=p%w,y=(p/w)|0;
-        const ns=[];if(x>0)ns.push(p-1);if(x<w-1)ns.push(p+1);if(y>0)ns.push(p-w);if(y<h-1)ns.push(p+w);
-        for(const q of ns)if(binary[q]&&!seen[q]){seen[q]=1;stack[top++]=q;}
-      }
-      if(comp.length>=minArea){count++;for(const p of comp)out[p]=1;}
-    }
-    return {data:out,count};
-  }
-  function makeCanvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c;}
-  function saveCanvas(canvas,name){const a=document.createElement("a");a.download=name;a.href=canvas.toDataURL("image/png");a.click();}
-  async function predict(){
-    if(!session||!sourceImage)return;
-    runBtn.disabled=true;setStatus("Running U-Net inference in your browser…");
-    const start=performance.now();
-    try{
-      const small=makeCanvas(SIZE,SIZE),ctx=small.getContext("2d",{willReadFrequently:true});
-      ctx.drawImage(sourceImage,0,0,SIZE,SIZE);
-      const pix=ctx.getImageData(0,0,SIZE,SIZE).data;
-      const input=new Float32Array(3*SIZE*SIZE);
-      for(let i=0;i<SIZE*SIZE;i++){input[i]=pix[i*4]/255;input[SIZE*SIZE+i]=pix[i*4+1]/255;input[2*SIZE*SIZE+i]=pix[i*4+2]/255;}
-      const inputName=session.inputNames[0];
-      const tensor=new ort.Tensor("float32",input,[1,3,SIZE,SIZE]);
-      const outputs=await session.run({[inputName]:tensor});
-      const output=outputs[session.outputNames[0]];
-      const raw=output.data, threshold=Number($("threshold").value);
-      const lowW=sourceImage.naturalWidth,lowH=sourceImage.naturalHeight;
-      const logits=new Float32Array(SIZE*SIZE);
-      for(let i=0;i<logits.length;i++)logits[i]=sigmoid(Number(raw[i]));
-      const smallMask=makeCanvas(SIZE,SIZE),mctx=smallMask.getContext("2d");
-      const im=mctx.createImageData(SIZE,SIZE),binary=new Uint8Array(SIZE*SIZE);
-      for(let i=0;i<binary.length;i++){binary[i]=logits[i]>=threshold?1:0;const v=binary[i]?255:0;im.data[i*4]=v;im.data[i*4+1]=v;im.data[i*4+2]=v;im.data[i*4+3]=255;}
-      mctx.putImageData(im,0,0);
-      const large=makeCanvas(lowW,lowH),lctx=large.getContext("2d",{willReadFrequently:true});
-      lctx.imageSmoothingEnabled=false;lctx.drawImage(smallMask,0,0,lowW,lowH);
-      const ld=lctx.getImageData(0,0,lowW,lowH),binLarge=new Uint8Array(lowW*lowH);
-      for(let i=0;i<binLarge.length;i++)binLarge[i]=ld.data[i*4]>127?1:0;
-      const filtered=filterComponents(binLarge,lowW,lowH,Number($("minArea").value));
-      let pixels=0;const maskCanvas=makeCanvas(lowW,lowH),maskCtx=maskCanvas.getContext("2d"),mi=maskCtx.createImageData(lowW,lowH);
-      for(let i=0;i<filtered.data.length;i++){const v=filtered.data[i]?255:0;if(v)pixels++;mi.data[i*4]=v;mi.data[i*4+1]=v;mi.data[i*4+2]=v;mi.data[i*4+3]=255;}
-      maskCtx.putImageData(mi,0,0);
-      const over=makeCanvas(lowW,lowH),octx=over.getContext("2d");octx.drawImage(sourceImage,0,0);octx.drawImage(maskCanvas,0,0);
-      const od=octx.getImageData(0,0,lowW,lowH),md=maskCtx.getImageData(0,0,lowW,lowH).data;
-      for(let i=0;i<lowW*lowH;i++)if(md[i*4]){od.data[i*4]=Math.round(od.data[i*4]*.48+35*.52);od.data[i*4+1]=Math.round(od.data[i*4+1]*.48+224*.52);od.data[i*4+2]=Math.round(od.data[i*4+2]*.48+192*.52);}
-      octx.putImageData(od,0,0);
-      drawImageToCanvas(maskCanvas,$("mask"));drawImageToCanvas(over,$("overlay"));
-      $("p2").style.display=$("p3").style.display="none";
-      $("coverage").textContent=(pixels/(lowW*lowH)*100).toFixed(2)+"%";
-      const finalCount=Number($("minArea").value)>1?filtered.count:"—";
-      $("count").textContent=finalCount;
-      $("elapsed").textContent=((performance.now()-start)/1000).toFixed(2)+" s";
-      latestMask=maskCanvas;latestOverlay=over;
-      $("downloadMask").disabled=$("downloadOverlay").disabled=false;
-      setStatus("Segmentation completed successfully.","good");
-    }catch(e){console.error(e);setStatus("Inference failed: "+e.message,"bad");}
-    finally{runBtn.disabled=!session||!sourceImage;}
-  }
-  runBtn.addEventListener("click",predict);
-  $("downloadMask").addEventListener("click",()=>latestMask&&saveCanvas(latestMask,originalName+"_building_mask.png"));
-  $("downloadOverlay").addEventListener("click",()=>latestOverlay&&saveCanvas(latestOverlay,originalName+"_overlay.png"));
-  $("clear").addEventListener("click",()=>{sourceImage=null;latestMask=latestOverlay=null;fileInput.value="";runBtn.disabled=true;["original","mask","overlay"].forEach(id=>{const c=$(id);c.width=c.height=0;});["p1","p2","p3"].forEach(id=>$(id).style.display="");$("coverage").textContent=$("count").textContent=$("elapsed").textContent="—";$("downloadMask").disabled=$("downloadOverlay").disabled=true;setStatus(session?"Model ready. Choose an image.":"Waiting for model…");});
-  loadModel();
-})();
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);let selectedFile=null,lastMask=null;
+async function checkHealth(){try{const r=await fetch('/ready');if(r.ok){$('healthText').textContent='Model ready';$('healthDot').style.background='var(--mint)'}else{$('healthText').textContent='Service online · model starting';$('healthDot').style.background='#f4b860'}}catch{$('healthText').textContent='Connecting';$('healthDot').style.background='#f4b860'}}checkHealth();
+$('threshold').addEventListener('input',e=>$('thresholdValue').textContent=Number(e.target.value).toFixed(2));$('minArea').addEventListener('input',e=>$('areaValue').textContent=e.target.value);
+function choose(f){if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)){setStatus('Please choose a JPG, PNG, or WEBP image.',true);return}if(f.size>12*1024*1024){setStatus('Image is larger than 12 MB.',true);return}selectedFile=f;$('filename').textContent=f.name;$('analyze').disabled=false;setStatus('Ready to analyze.');}
+$('drop').addEventListener('click',()=> $('file').click());$('file').addEventListener('change',e=>choose(e.target.files[0]));$('drop').addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('drag')});$('drop').addEventListener('dragleave',()=>$('drop').classList.remove('drag'));$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('drag');choose(e.dataTransfer.files[0])});
+function setStatus(t,err=false){$('status').textContent=t;$('status').classList.toggle('error',err)}
+$('analyze').addEventListener('click',async()=>{if(!selectedFile)return;const btn=$('analyze');btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Analyzing image';setStatus('Running U-Net inference…');try{const form=new FormData();form.append('file',selectedFile);const url=`/predict?threshold=${$('threshold').value}&min_area=${$('minArea').value}`;const res=await fetch(url,{method:'POST',body:form});const data=await res.json();if(!res.ok)throw new Error(data.detail?.reason||data.detail||'Prediction failed');const m=data.metrics;lastMask='data:image/png;base64,'+data.mask_png_base64;$('coverage').textContent=Number(m.building_area_percentage).toFixed(2);$('count').textContent=m.building_count;$('time').textContent=m.inference_time_ms;$('originalImg').src=URL.createObjectURL(selectedFile);$('maskImg').src=lastMask;$('overlayImg').src='data:image/png;base64,'+data.overlay_png_base64;$('notes').textContent=m.area_note+' '+m.count_note;$('empty').hidden=true;$('output').hidden=false;$('resultTag').textContent='Analysis complete';setStatus('Analysis completed successfully.');}catch(e){setStatus(String(e.message||e),true)}finally{btn.disabled=false;btn.textContent='Analyze buildings  ↗'}});
+$('download').addEventListener('click',()=>{if(!lastMask)return;const a=document.createElement('a');a.href=lastMask;a.download='building-segmentation-mask.png';a.click()});
+</script></body></html>
